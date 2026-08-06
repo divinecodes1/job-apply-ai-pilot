@@ -182,7 +182,9 @@ apply-pilot-ai/
 
 ## Getting Started
 
-> The stack is not yet scaffolded. Steps below describe the intended local setup once services exist.
+The local MVP is scaffolded and runnable. It includes FastAPI auth/profile/job
+tracking APIs, deterministic parsing and scoring, local document draft
+generation, audit events, and a Next.js dashboard.
 
 ### Prerequisites
 
@@ -198,14 +200,14 @@ apply-pilot-ai/
 # 1. Clone and configure
 cp .env.example .env          # fill in secrets (see Configuration)
 
-# 2. Start infrastructure
+# 2. Optional infrastructure
 docker-compose up -d postgres redis
 
-# 3. Backend
+# 3. Backend (SQLite default)
 cd backend
 pip install -r requirements.txt
 alembic upgrade head
-uvicorn app.main:app --reload
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 # 4. Frontend
 cd ../frontend
@@ -214,6 +216,34 @@ npm run dev
 ```
 
 Dashboard: `http://localhost:3000` · API: `http://localhost:8000/docs`
+
+### Windows backend helper
+
+On this Windows machine, the existing Python 3.14 install is split between
+`C:\Python314` and `%LOCALAPPDATA%\Programs\Python\Python314`. Use the helper
+script when starting the backend locally:
+
+```powershell
+cd backend
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\run-dev.ps1
+```
+
+Then start the frontend in another terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+### Implemented MVP
+
+- Authentication and candidate profile creation.
+- Manual job import with deterministic parsing.
+- Eligibility checks, duplicate detection, and transparent match scoring.
+- Application tracker with stage updates.
+- Local resume and cover-letter draft generation.
+- Document approval status and audit event log.
+- Dockerfile for the backend service used by `docker-compose.yml`.
 
 ---
 

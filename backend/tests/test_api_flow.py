@@ -74,6 +74,36 @@ def test_full_pipeline_flow(client: TestClient):
     assert resp.status_code == 200
     assert len(resp.json()) == 1
 
+    resp = client.post(
+        "/api/documents/generate",
+        json={
+            "job_id": job_id,
+            "application_id": application["id"],
+            "doc_type": "resume",
+            "master_variant": "cloud_devops_engineering",
+        },
+        headers=headers,
+    )
+    assert resp.status_code == 201, resp.text
+    document = resp.json()
+    assert document["doc_type"] == "resume"
+    assert document["approval_status"] == "pending"
+    assert document["application_id"] == application["id"]
+
+    resp = client.patch(
+        f"/api/documents/{document['id']}/approval",
+        json={"approval_status": "approved"},
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["approval_status"] == "approved"
+
+    resp = client.get("/api/audit-events", headers=headers)
+    assert resp.status_code == 200
+    events = resp.json()
+    assert any(event["action"] == "application_created" for event in events)
+    assert any(event["action"] == "generated_resume" for event in events)
+
 
 def test_candidate_required_before_job_ingest(client: TestClient):
     token = _register_and_login(client, "nocandidate@example.com")

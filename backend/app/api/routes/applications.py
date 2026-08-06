@@ -9,6 +9,7 @@ from app.models.candidate import Candidate
 from app.models.job import Job
 from app.models.match_report import MatchReport
 from app.schemas.application import ApplicationCreate, ApplicationRead, ApplicationStageUpdate
+from app.services.audit import record_audit_event
 
 router = APIRouter(prefix="/api/applications", tags=["applications"])
 
@@ -43,6 +44,15 @@ def create_application(
     db.add(application)
     db.commit()
     db.refresh(application)
+    record_audit_event(
+        db,
+        application_id=application.id,
+        agent_name="Tracker",
+        action="application_created",
+        input_source=f"job:{job.id}",
+        decision="Application added to tracker",
+        user_approved=None,
+    )
     return application
 
 
@@ -87,4 +97,13 @@ def update_application_stage(
         application.notes = payload.notes
     db.commit()
     db.refresh(application)
+    record_audit_event(
+        db,
+        application_id=application.id,
+        agent_name="Tracker",
+        action="stage_updated",
+        input_source=f"application:{application.id}",
+        decision=f"Application stage changed to {payload.stage.value}",
+        user_approved=payload.stage.value in {"submitted", "offer"},
+    )
     return application
