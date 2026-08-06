@@ -308,6 +308,24 @@ button {
   resize: vertical;
 }
 
+.preview {
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fbfcf8;
+  padding: 14px;
+  white-space: pre-wrap;
+}
+
+.stack-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .form {
   display: grid;
   gap: 14px;

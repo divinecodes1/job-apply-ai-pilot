@@ -104,6 +104,61 @@ def test_full_pipeline_flow(client: TestClient):
     assert any(event["action"] == "application_created" for event in events)
     assert any(event["action"] == "generated_resume" for event in events)
 
+    resp = client.get(f"/api/documents/{document['id']}/content", headers=headers)
+    assert resp.status_code == 200, resp.text
+    assert "Jordan Candidate" in resp.json()["content"]
+
+    resp = client.post(
+        "/api/screening-answers/generate",
+        json={
+            "application_id": application["id"],
+            "questions": ["What is your weekly availability?", "What relevant skills do you have?"],
+        },
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert len(resp.json()["answers"]) == 2
+
+    resp = client.post(
+        "/api/automation/prepare",
+        json={"application_id": application["id"]},
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.text
+    automation = resp.json()
+    assert automation["submission_allowed"] is False
+    assert automation["manual_takeover_required"] is True
+    assert automation["stage"] == "form_prepared"
+
+    resp = client.post(
+        "/api/follow-ups/scan-email",
+        json={
+            "application_id": application["id"],
+            "email_text": "Thank you for applying. We would like to invite you to an interview.",
+        },
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["detected_stage"] == "interview"
+
+    resp = client.post(
+        "/api/follow-ups/draft",
+        json={"application_id": application["id"]},
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert "Follow-up" in resp.json()["subject"]
+
+    resp = client.post(
+        "/api/discovery/run",
+        json={"query": "cloud", "location": "Berlin", "limit": 2},
+        headers=headers,
+    )
+    assert resp.status_code == 200, resp.text
+    discovery = resp.json()
+    assert discovery["source"] == "local_discovery"
+    assert discovery["created"] + discovery["duplicates"] == 2
+
 
 def test_candidate_required_before_job_ingest(client: TestClient):
     token = _register_and_login(client, "nocandidate@example.com")

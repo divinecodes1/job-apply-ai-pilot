@@ -56,6 +56,12 @@ export type DocumentVersion = {
   approval_status: string;
 };
 
+export type DocumentContent = {
+  id: number;
+  file_path: string;
+  content: string;
+};
+
 export type AuditEvent = {
   id: number;
   application_id: number | null;
@@ -65,6 +71,63 @@ export type AuditEvent = {
   input_source: string | null;
   user_approved: boolean | null;
   created_at: string;
+};
+
+export type DiscoveryRunResponse = {
+  source: string;
+  created: number;
+  duplicates: number;
+  jobs: Array<{
+    job: Job;
+    is_duplicate: boolean;
+    duplicate_of_job_id: number | null;
+    match_report: MatchReport | null;
+  }>;
+};
+
+export type FormFieldMapping = {
+  field_label: string;
+  value: string;
+  source: string;
+  requires_review: boolean;
+};
+
+export type AutomationPackage = {
+  application_id: number;
+  stage: string;
+  portal_url: string | null;
+  automation_level: string;
+  field_mappings: FormFieldMapping[];
+  upload_document_ids: number[];
+  stop_conditions: string[];
+  manual_takeover_required: boolean;
+  submission_allowed: boolean;
+};
+
+export type ScreeningAnswer = {
+  question: string;
+  answer: string;
+  source: string;
+  requires_review: boolean;
+};
+
+export type ScreeningAnswerResponse = {
+  application_id: number;
+  answers: ScreeningAnswer[];
+};
+
+export type EmailScanResponse = {
+  application_id: number;
+  detected_stage: string;
+  confidence: number;
+  reasons: string[];
+};
+
+export type FollowUpDraftResponse = {
+  application_id: number;
+  subject: string;
+  body: string;
+  requires_review: boolean;
 };
 
 export function getToken() {

@@ -30,3 +30,9 @@ class DocumentVersionRead(BaseModel):
     approval_status: ApprovalStatus
     created_at: datetime
     updated_at: datetime
+
+
+class DocumentContentRead(BaseModel):
+    id: int
+    file_path: str
+    content: str

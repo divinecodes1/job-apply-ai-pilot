@@ -1,16 +1,17 @@
 "use client";
 
-import { CheckCircle2, FileText, RefreshCcw } from "lucide-react";
+import { CheckCircle2, Eye, FileText, RefreshCcw } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StatusPill } from "@/components/status-pill";
-import { apiFetch, Application, DocumentVersion, Job } from "@/lib/api";
+import { apiFetch, Application, DocumentContent, DocumentVersion, Job } from "@/lib/api";
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState<DocumentVersion[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [message, setMessage] = useState("");
+  const [preview, setPreview] = useState<DocumentContent | null>(null);
   const [form, setForm] = useState({
     job_id: "",
     application_id: "",
@@ -69,6 +70,15 @@ export default function DocumentsPage() {
     }
   }
 
+  async function openPreview(documentId: number) {
+    setMessage("");
+    try {
+      setPreview(await apiFetch<DocumentContent>(`/api/documents/${documentId}/content`));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to open document");
+    }
+  }
+
   return (
     <AppShell title="Documents" subtitle="Resume and cover-letter drafts for review">
       <div className="grid two-col">
@@ -102,14 +112,24 @@ export default function DocumentsPage() {
                       </td>
                       <td className="small">{document.file_path}</td>
                       <td>
-                        <button
-                          className="button icon secondary"
-                          title="Approve document"
-                          type="button"
-                          onClick={() => approve(document.id)}
-                        >
-                          <CheckCircle2 size={17} />
-                        </button>
+                        <div className="toolbar">
+                          <button
+                            className="button icon secondary"
+                            title="Preview document"
+                            type="button"
+                            onClick={() => openPreview(document.id)}
+                          >
+                            <Eye size={17} />
+                          </button>
+                          <button
+                            className="button icon secondary"
+                            title="Approve document"
+                            type="button"
+                            onClick={() => approve(document.id)}
+                          >
+                            <CheckCircle2 size={17} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -176,6 +196,14 @@ export default function DocumentsPage() {
               Generate
             </button>
           </form>
+          {preview ? (
+            <div style={{ marginTop: 18 }}>
+              <div className="section-title">
+                <h2>Preview</h2>
+              </div>
+              <pre className="preview">{preview.content}</pre>
+            </div>
+          ) : null}
         </section>
       </div>
     </AppShell>

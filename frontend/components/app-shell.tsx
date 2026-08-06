@@ -3,11 +3,14 @@
 import {
   BriefcaseBusiness,
   ClipboardCheck,
+  Compass,
   FileText,
   Gauge,
   ListChecks,
   LogOut,
+  Mail,
   Plane,
+  Send,
   ScrollText,
   UserRound,
 } from "lucide-react";
@@ -17,9 +20,12 @@ import { clearToken } from "@/lib/api";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Gauge },
+  { href: "/discovery", label: "Discovery", icon: Compass },
   { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
   { href: "/applications", label: "Applications", icon: ClipboardCheck },
   { href: "/documents", label: "Documents", icon: FileText },
+  { href: "/automation", label: "Automation", icon: Send },
+  { href: "/follow-ups", label: "Follow-ups", icon: Mail },
   { href: "/tracker", label: "Tracker", icon: ListChecks },
   { href: "/audit", label: "Audit", icon: ScrollText },
 ];

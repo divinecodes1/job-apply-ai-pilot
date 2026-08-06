@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,6 +13,7 @@ from app.models.job import Job
 from app.models.match_report import MatchReport
 from app.models.mixins import utcnow
 from app.schemas.document import (
+    DocumentContentRead,
     DocumentApprovalUpdate,
     DocumentGenerateRequest,
     DocumentVersionRead,
@@ -102,6 +105,21 @@ def list_documents(
             .order_by(DocumentVersion.generated_at.desc())
         ).all()
     )
+
+
+@router.get("/{document_id}/content", response_model=DocumentContentRead)
+def get_document_content(
+    document_id: int,
+    candidate: Candidate = Depends(get_current_candidate),
+    db: Session = Depends(get_db),
+) -> DocumentContentRead:
+    document = db.get(DocumentVersion, document_id)
+    if document is None or document.candidate_id != candidate.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    path = Path(document.file_path)
+    if not path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document file not found")
+    return DocumentContentRead(id=document.id, file_path=document.file_path, content=path.read_text(encoding="utf-8"))
 
 
 @router.patch("/{document_id}/approval", response_model=DocumentVersionRead)

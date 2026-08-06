@@ -245,6 +245,18 @@ npm run dev
 - Document approval status and audit event log.
 - Dockerfile for the backend service used by `docker-compose.yml`.
 
+### Completed Local Phases
+
+- **Phase 0 - Product Definition:** profile schema, role categories, rules, resume variants, and safety boundaries.
+- **Phase 1 - Candidate Intelligence & Tracker:** auth, profile, manual job import, parsing, eligibility, scoring, duplicate detection, and tracker.
+- **Phase 2 - Document Intelligence:** resume drafts, cover-letter drafts, document preview, approval status, and screening-answer drafts.
+- **Phase 3 - Automated Discovery:** local discovery run that creates scored opportunities through the same ingestion pipeline used by external adapters.
+- **Phase 4 - Browser Assistance:** assisted form-completion package with field mappings, approved-document uploads, stop conditions, and no final auto-submit.
+- **Phase 5 - Gmail & Follow-Up:** pasted-email status detection, application stage updates, and recruiter follow-up draft generation.
+
+External job feeds, Gmail OAuth, browser-controlled portal adapters, PDF/DOCX rendering,
+and final approved submission remain integration work, not local core-product work.
+
 ---
 
 ## Configuration

@@ -1,7 +1,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import applications, audit, auth, candidates, documents, health, jobs
+from app.api.routes import (
+    applications,
+    audit,
+    auth,
+    automation,
+    candidates,
+    discovery,
+    documents,
+    followups,
+    health,
+    jobs,
+    screening,
+)
 from app.core.config import get_settings
 from app.core.database import Base, engine
 
@@ -29,3 +41,7 @@ app.include_router(jobs.router)
 app.include_router(applications.router)
 app.include_router(documents.router)
 app.include_router(audit.router)
+app.include_router(discovery.router)
+app.include_router(automation.router)
+app.include_router(screening.router)
+app.include_router(followups.router)
